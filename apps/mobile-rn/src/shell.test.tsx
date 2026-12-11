@@ -57,7 +57,7 @@ describe("shell.confirm", () => {
   it("regression: a confirmation's own decline button closes it without confirming", async () => {
     const onConfirm = jest.fn();
     await ask({
-      title: "开启手势粘贴",
+      title: "开启自动粘贴",
       body: "说明",
       confirmLabel: "同意并开启",
       cancelLabel: "暂不开启",
@@ -68,7 +68,7 @@ describe("shell.confirm", () => {
     expect(screen.queryByText(createTranslator("zh-CN").t("mobile.cancel"))).toBeNull();
     await fireEvent.press(screen.getByTestId("shell-confirm-cancel"));
     await waitFor(() => {
-      expect(screen.queryByText("开启手势粘贴")).toBeNull();
+      expect(screen.queryByText("开启自动粘贴")).toBeNull();
     });
     expect(onConfirm).not.toHaveBeenCalled();
   });

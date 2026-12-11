@@ -5,7 +5,7 @@ import org.json.JSONObject
 
 /**
  * The floating bubble's options (docs/dictation.md §20.12), kept in the app's SharedPreferences:
- * whether the user switched it on, how to talk, 手势粘贴 and 空闲时自动收起, whether the result
+ * whether the user switched it on, how to talk, 自动粘贴 and 空闲时自动收起, whether the result
  * shows and with 不复制, where on the screen it sits and whether it is tucked into the edge, and the
  * texts it shows in the app's language (the app hands them over from its dictionaries with every
  * change, `BubbleConfig.strings` in src/backend/bubble.tsx).
@@ -20,7 +20,7 @@ class BubblePrefs(context: Context) {
     val mode: String
         get() = prefs.getString(KEY_MODE, MODE_HOLD).takeIf { it == MODE_TAP } ?: MODE_HOLD
 
-    /** 手势粘贴 (off unless the user agreed to it); it also needs [BubblePasteService] connected. */
+    /** 自动粘贴 (off unless the user agreed to it); it also needs [BubblePasteService] connected. */
     val pasteEnabled: Boolean
         get() = prefs.getBoolean(KEY_PASTE_ENABLED, false)
 

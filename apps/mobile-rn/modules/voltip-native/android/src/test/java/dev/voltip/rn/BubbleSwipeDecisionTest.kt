@@ -6,8 +6,8 @@ import dev.voltip.rn.BubbleSwipeDecision.PASTE
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** Letting go of a held take (docs/dictation.md §20.12): copy, paste (a swipe toward the middle of
- *  the screen, with the gesture available) or cancel (up, down or away). */
+/** Letting go of a held take (docs/dictation.md §20.12): copy by default; with auto-paste
+ *  available, simply letting go pastes; sliding into the cancel area still cancels. */
 class BubbleSwipeDecisionTest {
     /** A phone at density 2.75 (a 412 dp wide Pixel): the thresholds are dp, the motion pixels. */
     private val density = 2.75f
@@ -26,9 +26,10 @@ class BubbleSwipeDecisionTest {
     }
 
     @Test
-    fun `a swipe toward the edge does not paste`() {
-        assertEquals(COPY, decide(70f, 0f, dockRight = true))
-        assertEquals(COPY, decide(-70f, 0f, dockRight = false))
+    fun `simply letting go pastes when auto-paste is available`() {
+        assertEquals(PASTE, decide(0f, 0f))
+        assertEquals(PASTE, decide(70f, 0f, dockRight = true))
+        assertEquals(PASTE, decide(-70f, 0f, dockRight = false))
         assertEquals(CANCEL, decide(100f, 0f, dockRight = true))
     }
 
@@ -36,10 +37,10 @@ class BubbleSwipeDecisionTest {
     fun `the paste position starts at 64 dp inward and allows 48 dp up or down`() {
         assertEquals(PASTE, decide(-64f, 48f))
         assertEquals(PASTE, decide(-64f, -48f))
-        assertEquals(COPY, decide(-63.9f, 0f))
-        // Too far up or down for the paste position: within the cancel distance it copies, beyond
-        // it cancels.
-        assertEquals(COPY, decide(-70f, 49f))
+        assertEquals(PASTE, decide(-63.9f, 0f))
+        // Too far up or down for the former paste position, but within the cancel distance:
+        // auto-paste still applies on release; beyond it cancels.
+        assertEquals(PASTE, decide(-70f, 49f))
         assertEquals(CANCEL, decide(-70f, 60f))
     }
 
@@ -50,7 +51,7 @@ class BubbleSwipeDecisionTest {
     }
 
     @Test
-    fun `without the gesture the same swipe copies or cancels as before`() {
+    fun `without auto-paste letting go copies or cancels as before`() {
         // The switch off, or its service not connected: the overlay passes paste = false.
         assertEquals(COPY, decide(-70f, 10f, paste = false))
         assertEquals(CANCEL, decide(-120f, 0f, paste = false))
@@ -60,14 +61,15 @@ class BubbleSwipeDecisionTest {
     fun `up or down beyond the cancel distance cancels, with or without paste`() {
         assertEquals(CANCEL, decide(0f, -100f))
         assertEquals(CANCEL, decide(0f, 100f, paste = false))
-        assertEquals(COPY, decide(0f, -88f))
-        assertEquals(COPY, decide(0f, 0f))
+        assertEquals(PASTE, decide(0f, -88f))
+        assertEquals(COPY, decide(0f, -88f, paste = false))
     }
 
     @Test
     fun `the thresholds scale with the screen density`() {
         val dense = 4f
         assertEquals(PASTE, BubbleSwipeDecision.decide(-64f * dense, 0f, true, true, dense, 88f * dense))
-        assertEquals(COPY, BubbleSwipeDecision.decide(-64f * 2.75f, 0f, true, true, dense, 88f * dense))
+        assertEquals(PASTE, BubbleSwipeDecision.decide(-64f * 2.75f, 0f, true, true, dense, 88f * dense))
+        assertEquals(CANCEL, BubbleSwipeDecision.decide(89f * dense, 0f, true, true, dense, 88f * dense))
     }
 }

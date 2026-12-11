@@ -64,11 +64,11 @@ import kotlin.math.roundToInt
  * bubble back; dragged up or down, the handle moves along its edge. With 空闲时自动收起 chosen
  * ([BubbleAutoStow]) the bubble tucks itself in after sitting idle that long.
  *
- * 手势粘贴 (optional, [BubblePasteService]): while the take is held, a swipe toward the middle of the
- * screen ([BubbleSwipeDecision.PASTE]) arms a paste; the focused text field is looked up the first
- * time the paste position is reached, and letting go there pastes the result into that field if it
- * still has focus when the result arrives ([BubblePasteDecision]); otherwise the result stays on the
- * clipboard as always. Without the service connected the gesture is not offered at all.
+ * 自动粘贴 (optional, [BubblePasteService]): when switched on and the service is connected, the
+ * focused text field is looked up as the take begins. Simply letting go (or tapping to finish)
+ * requests a paste; when recognition finishes, the result is first copied to the clipboard and
+ * then pasted into that field if it still has focus ([BubblePasteDecision]). Sliding into the
+ * cancel area still cancels. Without the service connected, the result is only copied.
  */
 @SuppressLint("ClickableViewAccessibility", "SetTextI18n")
 internal class BubbleOverlay(
@@ -117,12 +117,12 @@ internal class BubbleOverlay(
     private var holding = false
     /** The held finger is [cancelDistance] away from where it pressed: letting go cancels. */
     private var slidAway = false
-    /** 手势粘贴: the held finger is in the paste position ([BubbleSwipeDecision.PASTE]). */
+    /** 自动粘贴: letting go now pastes rather than cancels ([BubbleSwipeDecision.PASTE]). */
     private var pasteArmed = false
-    /** The take was let go in the paste position: its result goes to [pasteTarget]. */
+    /** The take finished without cancelling: its result goes to [pasteTarget]. */
     private var pasteRequested = false
-    /** The text field focused when this take's paste position was first reached, looked up off
-     *  the main thread (the query goes to that field's app). */
+    /** The text field focused when this take began, looked up off the main thread (the query
+     *  goes to that field's app). */
     private var pasteTarget: Deferred<BubblePasteService.Target?>? = null
     /** The result card's first line: copied, paste requested, or not pasted. */
     private var resultLabel = ""
@@ -312,7 +312,7 @@ internal class BubbleOverlay(
                 scope.launch {
                     val pasted = runCatching { BubblePasteService.pasteText(text, target?.await()) }.getOrDefault(false)
                     // What happened, not what was said: the text is never logged.
-                    Log.i(TAG, if (pasted) "paste requested in the field the gesture was armed over" else "not pasted; the result stays on the clipboard")
+                    Log.i(TAG, if (pasted) "auto-paste requested in the field focused when the take began" else "not pasted; the result stays on the clipboard")
                     main.post { showResult(text, prefs.string(if (pasted) "pasted" else "pasteFallback", "")) }
                 }
                 return
@@ -371,6 +371,9 @@ internal class BubbleOverlay(
         main.removeCallbacks(settle)
         autoStow.cancel()
         clearPaste()
+        if (prefs.pasteEnabled && BubblePasteService.connected) {
+            pasteTarget = scope.async { BubblePasteService.captureTarget() }
+        }
         resultLabel = ""
         own = true
         tapTake = tap
@@ -407,11 +410,14 @@ internal class BubbleOverlay(
 
     private fun stopTake() {
         holding = false
+        pasteRequested = prefs.pasteEnabled && BubblePasteService.connected
+        if (!pasteRequested) clearPaste()
         invoke("dictation_stop")
     }
 
     private fun cancelTake() {
         holding = false
+        clearPaste()
         haptic(confirm = false)
         invoke("dictation_cancel")
     }
@@ -513,18 +519,12 @@ internal class BubbleOverlay(
                 val dx = e.rawX - downX
                 val dy = e.rawY - downY
                 if (holding) {
-                    // 手势粘贴 only with its service connected: without it the swipe copies or cancels.
+                    // 自动粘贴 only with its service connected: without it, letting go copies.
                     val pasteAvailable = prefs.pasteEnabled && BubblePasteService.connected
                     val choice = BubbleSwipeDecision.decide(dx, dy, dockRight, pasteAvailable, density, cancelDistance.toFloat())
                     val armed = choice == BubbleSwipeDecision.PASTE
                     val away = choice == BubbleSwipeDecision.CANCEL
                     if (armed != pasteArmed || away != slidAway) {
-                        if (armed && !pasteArmed) {
-                            haptic(confirm = true)
-                            // The focused field, looked up once per take: when the paste position is
-                            // first reached, never before (docs/dictation.md §20.12).
-                            if (pasteTarget == null) pasteTarget = scope.async { BubblePasteService.captureTarget() }
-                        }
                         pasteArmed = armed
                         slidAway = away
                         render()
@@ -543,14 +543,7 @@ internal class BubbleOverlay(
                 main.removeCallbacks(press)
                 when {
                     dragging -> if (stowArmed) stow(stowRight) else dock()
-                    holding -> when {
-                        pasteArmed -> {
-                            pasteRequested = true
-                            stopTake()
-                        }
-                        slidAway -> cancelTake()
-                        else -> stopTake()
-                    }
+                    holding -> if (slidAway) cancelTake() else stopTake()
                     else -> tapped()
                 }
                 dragging = false
@@ -908,7 +901,7 @@ internal class BubbleOverlay(
                     pasteArmed -> prefs.string("releasePaste", "")
                     slidAway -> prefs.string("releaseCancel", "")
                     tapTake -> prefs.string("recordingTap", "")
-                    // 手势粘贴 can be armed: the hint names the inward swipe as well.
+                    // 自动粘贴 is available: releasing finishes, recognizes and pastes.
                     prefs.pasteEnabled && BubblePasteService.connected ->
                         prefs.string("recordingHoldPaste", prefs.string("recordingHold", ""))
                     else -> prefs.string("recordingHold", "")

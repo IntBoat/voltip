@@ -4477,13 +4477,13 @@ export const en: Messages = {
       modeTap: "Tap to start, tap to finish",
       stowHint:
         "Drag the bubble off the side of the screen and let go to tuck it into a small handle; tap the handle or pull it inward to bring the bubble back.",
-      gestures: "One-gesture paste",
-      pasteEnabled: "Swipe and release to paste",
+      gestures: "Auto-paste",
+      pasteEnabled: "Auto-paste after transcription",
       pasteEnabledBody:
-        "While holding to record, swipe toward the middle of the screen and release: when recognition finishes, the result is pasted into the field that had focus when you swiped. Releasing without the swipe only copies it.",
-      pasteDisclosureTitle: "Turn on one-gesture paste",
+        "Hold to record and simply release: when recognition finishes, the result is pasted into the field that had focus when recording began. Sliding into the cancel area and releasing still cancels.",
+      pasteDisclosureTitle: "Turn on auto-paste",
       pasteDisclosure:
-        "With this on, when you hold the floating bubble to record and swipe toward the middle of the screen, Voltip uses an accessibility service to check which app and window the focused text field belongs to. When recognition finishes and the same field still has focus, Voltip asks it to paste the result once. Voltip does not read the text already in the field, and it does not store or upload this information. The feature needs Voltip one-gesture paste turned on in the system's Accessibility settings, where you can turn it off at any time.",
+        "With this on, when you start recording from the floating bubble, Voltip uses an accessibility service to check which app and window the focused text field belongs to. When recognition finishes, Voltip first copies the result to the clipboard and, if the same field still has focus, asks it to paste the result once. Voltip does not read the text already in the field, and it does not store or upload this information. The feature needs Voltip one-gesture paste turned on in the system's Accessibility settings, where you can turn it off at any time.",
       pasteAgree: "Agree and turn on",
       pasteDecline: "Not now",
       pasteNeedsService:
@@ -4530,8 +4530,8 @@ export const en: Messages = {
         microphone: "Voltip needs the microphone; allow it in the app",
         expand: "Bring back the floating bubble",
         stow: "Tuck in at the side of the screen",
-        recordingHoldPaste: "Release to copy · swipe in to paste · up or down to cancel",
-        releasePaste: "Release to paste into the field",
+        recordingHoldPaste: "Release to auto-paste · slide away to cancel",
+        releasePaste: "Release to auto-paste into the field",
         pasted: "Paste requested",
         pasteFallback: "Not pasted · copied to the clipboard",
       },
