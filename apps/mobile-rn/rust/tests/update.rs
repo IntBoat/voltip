@@ -193,7 +193,7 @@ fn an_install_from_google_play_points_to_the_listing_and_checks_nothing() {
     assert_eq!(phone.wait_status(|s| s["state"] == "store")["version"], "0.0.51");
     assert_eq!(phone.invoke("update_check").unwrap(), Value::Null);
     phone.invoke("update_install").unwrap();
-    assert!(phone.host.calls().contains(&HostCall::OpenUrl("https://play.google.com/store/apps/details?id=dev.voltip.mobile".into())));
+    assert!(phone.host.calls().contains(&HostCall::OpenUrl("https://play.google.com/store/apps/details?id=dev.voltip.mobile.zedo".into())));
     assert_eq!(phone.invoke("update_status").unwrap()["state"], "store");
     // Neither the check nor 自动检查更新 asked GitHub.
     assert_eq!(requests(&gh, &server), 0);
