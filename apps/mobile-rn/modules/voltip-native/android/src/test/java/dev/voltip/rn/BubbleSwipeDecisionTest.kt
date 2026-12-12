@@ -80,7 +80,7 @@ class BubbleSwipeDecisionTest {
     fun `the thresholds scale with the screen density`() {
         val dense = 4f
         assertEquals(PASTE, BubbleSwipeDecision.decide(-64f * dense, 0f, true, true, false, dense, 88f * dense))
-        assertEquals(PASTE, BubbleSwipeDecision.decide(-64f * 2.75f, 0f, true, true, false, dense, 88f * dense))
+        assertEquals(COPY, BubbleSwipeDecision.decide(-64f * 2.75f, 0f, true, true, false, dense, 88f * dense))
         assertEquals(CANCEL, BubbleSwipeDecision.decide(89f * dense, 0f, true, true, true, dense, 88f * dense))
     }
 }

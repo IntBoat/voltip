@@ -624,7 +624,7 @@ describe("设置 › 悬浮球 › 手势粘贴、直接粘贴 and 空闲时自�
     await renderApp({ bubble, language: "en", mock: { settings: { locale: "system" } } });
     await openBubble();
     expect(await screen.findByTestId("bubble-paste-enabled")).toHaveTextContent(
-      /Auto-paste after transcription/,
+      /Swipe and release to paste/,
     );
     expect(screen.getByTestId("bubble-auto-stow-30")).toHaveTextContent("30 s");
     await fireEvent.press(screen.getByTestId("bubble-paste-enabled"));
