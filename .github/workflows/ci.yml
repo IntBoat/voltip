@@ -1311,10 +1311,24 @@ jobs:
       # runner's JDK 17.
       - name: Build the unsigned release APK and AAB (scripts/build-android-rn.sh --unsigned)
         env:
-          VOLTIP_ALLOW_NO_BUILTIN_ENGINES: "1"
+          VOLTIP_ASR_URL: ${{ secrets.VOLTIP_ASR_URL }}
+          VOLTIP_ASR_TOKEN: ${{ secrets.VOLTIP_ASR_TOKEN }}
+          VOLTIP_ASR_MODEL: ${{ secrets.VOLTIP_ASR_MODEL }}
+          VOLTIP_REFINE_URL: ${{ secrets.VOLTIP_REFINE_URL }}
+          VOLTIP_REFINE_API_KEY: ${{ secrets.VOLTIP_REFINE_API_KEY }}
+          VOLTIP_REFINE_MODEL: ${{ secrets.VOLTIP_REFINE_MODEL }}
+          VOLTIP_RELAY_URL: ${{ secrets.VOLTIP_RELAY_URL }}
+          VOLTIP_AUTH_URL: ${{ secrets.VOLTIP_AUTH_URL }}
+          VOLTIP_ACCESS_MASTER: ${{ secrets.VOLTIP_ACCESS_MASTER }}
         run: |
           set -euo pipefail
           [ -x "${JAVA_HOME_17_X64:-}/bin/java" ] || { echo "::error::the runner image has no JDK 17 (JAVA_HOME_17_X64)"; exit 1; }
+          # Built-in engines are all-or-none: a fork with its own complete secret set gets the
+          # built-in models and usage UI; otherwise CI remains an engine-less test package.
+          export VOLTIP_ALLOW_NO_BUILTIN_ENGINES=0
+          for name in VOLTIP_ASR_URL VOLTIP_ASR_TOKEN VOLTIP_ASR_MODEL VOLTIP_REFINE_URL VOLTIP_REFINE_API_KEY VOLTIP_REFINE_MODEL VOLTIP_RELAY_URL; do
+            if [ -z "${!name:-}" ]; then export VOLTIP_ALLOW_NO_BUILTIN_ENGINES=1; fi
+          done
           # On a failure, which repository refused the plugin lookup (prepare-gradle.sh, 3.).
           JAVA_TOOLCHAINS=$JAVA_HOME_17_X64 scripts/build-android-rn.sh --unsigned || { rc=$?; .github/scripts/prepare-gradle.sh --probe; exit "$rc"; }
 

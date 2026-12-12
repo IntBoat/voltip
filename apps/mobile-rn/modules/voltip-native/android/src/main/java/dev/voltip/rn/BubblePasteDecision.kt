@@ -10,7 +10,7 @@ internal data class PasteTargetId(val packageName: String, val windowId: Int)
 
 /** What the bubble does with a finished result (docs/dictation.md §20.12). */
 internal enum class PasteOutcome {
-    /** Copied only: auto-paste was not requested for this take. */
+    /** Copied only: paste was not requested for this take. */
     COPIED,
 
     /** Asked the field to paste: it was focused when the take began and still has focus. */

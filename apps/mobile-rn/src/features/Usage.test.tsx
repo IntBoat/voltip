@@ -272,6 +272,7 @@ function fakeBubble(initial: Partial<BubbleStatus> = {}) {
     showResult: true,
     showDiscard: false,
     pasteEnabled: false,
+    directPasteEnabled: false,
     accessibilityEnabled: false,
     autoStowSeconds: 0,
     ...initial,
@@ -291,6 +292,7 @@ function fakeBubble(initial: Partial<BubbleStatus> = {}) {
         showResult: config.showResult,
         showDiscard: config.showDiscard,
         pasteEnabled: config.pasteEnabled,
+        directPasteEnabled: config.directPasteEnabled,
         autoStowSeconds: config.autoStowSeconds,
         running: config.enabled && ready(),
       };
@@ -453,6 +455,7 @@ describe("设置 › 悬浮球 (boards 18a/18b)", () => {
         showResult: config.showResult,
         showDiscard: config.showDiscard,
         pasteEnabled: config.pasteEnabled,
+        directPasteEnabled: config.directPasteEnabled,
         accessibilityEnabled: false,
         autoStowSeconds: config.autoStowSeconds,
       }),
@@ -501,7 +504,7 @@ describe("设置 › 悬浮球 (boards 18a/18b)", () => {
   });
 });
 
-describe("设置 › 悬浮球 › 自动粘贴 and 空闲时自动收起 (docs/dictation.md §20.12)", () => {
+describe("设置 › 悬浮球 › 手势粘贴、直接粘贴 and 空闲时自动收起 (docs/dictation.md §20.12)", () => {
   const granted = { microphone: true, overlay: true, notifications: true };
 
   it("asks before turning paste on, and 暂不开启 leaves it off", async () => {
@@ -510,16 +513,17 @@ describe("设置 › 悬浮球 › 自动粘贴 and 空闲时自动收起 (docs/
     await openBubble();
     const paste = await screen.findByTestId("bubble-paste-enabled");
     expect(paste).not.toBeChecked();
-    expect(paste).toHaveTextContent(/识别完成后自动粘贴/);
+    expect(paste).toHaveTextContent(/滑动松手自动粘贴/);
+    expect(screen.getByTestId("bubble-direct-paste-enabled")).toHaveTextContent(/直接粘贴/);
     await fireEvent.press(paste);
     // Google Play's prominent disclosure: what the service looks at, when, and what it never does.
-    expect(await screen.findByText("开启自动粘贴")).toBeOnTheScreen();
+    expect(await screen.findByText("开启手势粘贴")).toBeOnTheScreen();
     expect(screen.getByText(/查询当前获得焦点的输入框属于哪个应用和窗口/)).toBeOnTheScreen();
     expect(screen.getByText(/不读取输入框中已有的文字，也不保存或上传这些信息/)).toBeOnTheScreen();
     expect(screen.getByTestId("shell-confirm")).toHaveTextContent("同意并开启");
     await fireEvent.press(screen.getByTestId("shell-confirm-cancel"));
     await waitFor(() => {
-      expect(screen.queryByText("开启自动粘贴")).toBeNull();
+      expect(screen.queryByText("开启手势粘贴")).toBeNull();
     });
     // The app's start handed the bubble its options once (useBubbleSync); paste was never saved.
     expect(bubble.configure).not.toHaveBeenCalledWith(
@@ -571,13 +575,22 @@ describe("设置 › 悬浮球 › 自动粘贴 and 空闲时自动收起 (docs/
     });
     expect(bubble.openAccessibilitySettings).not.toHaveBeenCalled();
     expect(screen.queryByTestId("bubble-paste-needs-service")).toBeNull();
+    const direct = screen.getByTestId("bubble-direct-paste-enabled");
+    expect(direct).not.toBeChecked();
+    await fireEvent.press(direct);
+    await waitFor(() => {
+      expect(bubble.configure).toHaveBeenLastCalledWith(
+        expect.objectContaining({ pasteEnabled: true, directPasteEnabled: true }),
+      );
+    });
+    expect(screen.getByTestId("bubble-direct-paste-enabled")).toBeChecked();
     await fireEvent.press(screen.getByTestId("bubble-paste-enabled"));
     await waitFor(() => {
       expect(bubble.configure).toHaveBeenLastCalledWith(
         expect.objectContaining({ pasteEnabled: false }),
       );
     });
-    expect(screen.queryByText("开启自动粘贴")).toBeNull();
+    expect(screen.queryByText("开启手势粘贴")).toBeNull();
   });
 
   it("tucks away when idle only when asked, after the time chosen", async () => {
@@ -615,7 +628,7 @@ describe("设置 › 悬浮球 › 自动粘贴 and 空闲时自动收起 (docs/
     );
     expect(screen.getByTestId("bubble-auto-stow-30")).toHaveTextContent("30 s");
     await fireEvent.press(screen.getByTestId("bubble-paste-enabled"));
-    expect(await screen.findByText("Turn on auto-paste")).toBeOnTheScreen();
+    expect(await screen.findByText("Turn on one-gesture paste")).toBeOnTheScreen();
     expect(screen.getByTestId("shell-confirm-cancel")).toHaveTextContent("Not now");
   });
 });

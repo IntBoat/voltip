@@ -139,6 +139,7 @@ function BubblePage({ control }: { control: BubbleControl }) {
         showResult: status.showResult,
         showDiscard: status.showDiscard,
         pasteEnabled: status.pasteEnabled,
+        directPasteEnabled: status.directPasteEnabled,
         autoStowSeconds: status.autoStowSeconds,
         ...change,
         strings: bubbleStrings(t),
@@ -262,6 +263,16 @@ function BubblePage({ control }: { control: BubbleControl }) {
                   });
                 }}
                 testID="bubble-paste-enabled"
+              />
+              <SwitchRow
+                title={t("mobile.bubble.directPasteEnabled")}
+                description={t("mobile.bubble.directPasteEnabledBody")}
+                value={status.directPasteEnabled}
+                disabled={!status.pasteEnabled}
+                onValueChange={(enabled) => {
+                  void save({ directPasteEnabled: enabled });
+                }}
+                testID="bubble-direct-paste-enabled"
               />
             </Rows>
             {status.pasteEnabled && !status.accessibilityEnabled && (
