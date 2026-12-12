@@ -6,8 +6,7 @@
 #   2. the AAB verifies and carries that certificate too (Play's upload key is the app's own);
 #   3. the APK is aligned for 16 KB pages (zipalign -P 16): Play requires it from Android 15 on;
 #   4. every shared library in the APK and in the AAB has its LOAD segments 16 KB aligned;
-#   5. package name (dev.voltip.mobile, the Tauri phone app's up to 0.0.49, so its installs update
-#      to this app), version name and code, and target SDK are the release's: the version code is
+#   5. package name (dev.voltip.mobile.zedo, this fork's side-by-side package), version name and code, and target SDK are the release's: the version code is
 #      major × 1 000 000 + minor × 1 000 + patch (apps/mobile-rn/plugins/release.js, as Tauri's
 #      was), so every release code is higher;
 #   6. no provider API key is baked into the app's library libvoltip_rn.so
@@ -39,7 +38,7 @@ usage() {
 }
 [ "$#" -eq 4 ] || usage
 apk=$1 aab=$2 certificate=$3 version=$4
-expected_package=dev.voltip.mobile app_library=libvoltip_rn.so
+expected_package=dev.voltip.mobile.zedo app_library=libvoltip_rn.so
 expected=$(tr -d ':' <<<"$certificate" | tr 'A-F' 'a-f')
 fail() {
   echo "::error title=Android package::$*" >&2

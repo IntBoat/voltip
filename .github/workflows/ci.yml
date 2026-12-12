@@ -1318,22 +1318,32 @@ jobs:
           # On a failure, which repository refused the plugin lookup (prepare-gradle.sh, 3.).
           JAVA_TOOLCHAINS=$JAVA_HOME_17_X64 scripts/build-android-rn.sh --unsigned || { rc=$?; .github/scripts/prepare-gradle.sh --probe; exit "$rc"; }
 
-      # The candidate's signing step with a key made here (PKCS12: one password for the store and
-      # the key). Its certificate's SHA-256 is what the checks expect, as the candidate expects the
-      # one release-targets.json pins.
-      - name: Sign with a key made for this run
+      # This fork signs with its persistent key when the repository secrets are present, so APKs
+      # update one another. Without them (for example, another fork), fall back to a throwaway key.
+      - name: Sign with the fork's persistent key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          ANDROID_KEYSTORE_PASSWORD=$(openssl rand -hex 24)
-          echo "::add-mask::$ANDROID_KEYSTORE_PASSWORD"
-          export ANDROID_KEYSTORE=$RUNNER_TEMP/ci-android.jks ANDROID_KEY_ALIAS=voltip-ci ANDROID_KEYSTORE_PASSWORD
-          export ANDROID_KEY_PASSWORD=$ANDROID_KEYSTORE_PASSWORD
-          keytool -genkeypair -noprompt -keystore "$ANDROID_KEYSTORE" -storetype PKCS12 -alias "$ANDROID_KEY_ALIAS" \
-            -keyalg RSA -keysize 2048 -validity 2 -dname "CN=Voltip CI" \
-            -storepass:env ANDROID_KEYSTORE_PASSWORD -keypass:env ANDROID_KEY_PASSWORD
+          export ANDROID_KEYSTORE=$RUNNER_TEMP/ci-android.jks
+          trap 'rm -f "$ANDROID_KEYSTORE"' EXIT
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode >"$ANDROID_KEYSTORE"
+            export ANDROID_KEY_ALIAS=voltip-zedo ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_PASSWORD
+          else
+            ANDROID_KEYSTORE_PASSWORD=$(openssl rand -hex 32)
+            echo "::add-mask::$ANDROID_KEYSTORE_PASSWORD"
+            export ANDROID_KEY_ALIAS=voltip-ci ANDROID_KEYSTORE_PASSWORD
+            export ANDROID_KEY_PASSWORD=$ANDROID_KEYSTORE_PASSWORD
+            keytool -genkeypair -noprompt -keystore "$ANDROID_KEYSTORE" -storetype PKCS12 -alias "$ANDROID_KEY_ALIAS" \
+              -keyalg RSA -keysize 2048 -validity 2 -dname "CN=Voltip CI" \
+              -storepass:env ANDROID_KEYSTORE_PASSWORD -keypass:env ANDROID_KEY_PASSWORD
+          fi
           digest=$(keytool -list -v -keystore "$ANDROID_KEYSTORE" -storepass:env ANDROID_KEYSTORE_PASSWORD -alias "$ANDROID_KEY_ALIAS" |
             sed -n 's/^[[:space:]]*SHA256: //p' | head -1)
-          [ -n "$digest" ] || { echo "::error::no certificate digest for the CI key"; exit 1; }
+          [ -n "$digest" ] || { echo "::error::no certificate digest for the Android key"; exit 1; }
           echo "CI_ANDROID_CERT_SHA256=$digest" >>"$GITHUB_ENV"
           version=$(jq -r .version package.json)
           .github/scripts/sign-android-package.sh "dist/android-rn/Voltip_${version}_android_arm64-unsigned.apk" \

@@ -18,7 +18,7 @@ set -uo pipefail
 
 out=${1:?usage: acceptance.sh <out dir>}
 mkdir -p "$out"
-PKG=dev.voltip.mobile
+PKG=dev.voltip.mobile.zedo
 summary=$out/summary.txt
 : >"$summary"
 

@@ -1,13 +1,13 @@
 {
   "expo": {
-    "name": "Voltip",
+    "name": "Voltip Zedo",
     "slug": "voltip-mobile-rn",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#f2f3f6",
     "android": {
-      "package": "dev.voltip.mobile",
+      "package": "dev.voltip.mobile.zedo",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundImage": "./assets/adaptive-icon-background.png",

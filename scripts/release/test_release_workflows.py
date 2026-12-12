@@ -351,8 +351,8 @@ class CandidateBuild(unittest.TestCase):
         app = json.loads((ROOT / "apps/mobile-rn/app.json").read_text(encoding="utf-8"))["expo"]
         self.assertNotIn("version", app)
         self.assertNotIn("versionCode", app["android"])
-        self.assertEqual(app["android"]["package"], "dev.voltip.mobile")
-        self.assertEqual(app["name"], "Voltip")
+        self.assertEqual(app["android"]["package"], "dev.voltip.mobile.zedo")
+        self.assertEqual(app["name"], "Voltip Zedo")
 
     def test_regression_the_release_apk_starts_on_a_device_before_it_is_sealed(self) -> None:
         # 2026-10-01: 0.0.18 and 0.0.19 closed at once on the user's phone although every package
@@ -420,7 +420,7 @@ class CandidateBuild(unittest.TestCase):
         checked = body.index("- name: Check the APK and the AAB")
         self.assertIn(".android_signing.key_alias .release-tooling/.github/release-targets.json", body[signed:checked])
         targets = json.loads((ROOT / ".github/release-targets.json").read_text(encoding="utf-8"))
-        self.assertEqual(targets["android_signing"]["key_alias"], "voltip")
+        self.assertEqual(targets["android_signing"]["key_alias"], "voltip-zedo")
 
     def test_the_gate_status_is_written_only_in_automatic_mode(self) -> None:
         gate = self.jobs["gate"]
@@ -466,9 +466,10 @@ class ContinuousIntegration(unittest.TestCase):
         # The React Native app since 0.0.50 (docs/mobile-rn.md §6): one Android job, no Tauri one.
         body = self.jobs["android"]
         self.assertIn("if: needs.changes.outputs.code == 'true'", body)
-        self.assertNotIn("secrets.", body)
+        for secret in ("ANDROID_KEYSTORE_BASE64", "ANDROID_KEYSTORE_PASSWORD", "ANDROID_KEY_PASSWORD"):
+            self.assertIn(f"secrets.{secret}", body)
         built = body.index("- name: Build the unsigned release APK and AAB (scripts/build-android-rn.sh --unsigned)")
-        signed = body.index("- name: Sign with a key made for this run")
+        signed = body.index("- name: Sign with the fork's persistent key")
         checked = body.index("- name: Check the packages")
         self.assertLess(built, signed)
         self.assertLess(signed, checked)
@@ -529,7 +530,7 @@ class ContinuousIntegration(unittest.TestCase):
         # release name, and refuses a directory with more than one.
         script = (ROOT / ".github/scripts/android-device-smoke.sh").read_text(encoding="utf-8")
         self.assertNotIn("-name '*.apk'", script)
-        self.assertIn("package=dev.voltip.mobile name='Voltip_*.apk'", script)
+        self.assertIn("package=dev.voltip.mobile.zedo name='Voltip_*.apk'", script)
         self.assertIn('found=$(find "$apk" -name "$name" | sort)', script)
 
     def test_ci_success_decides_with_the_tested_script_and_the_event(self) -> None:
