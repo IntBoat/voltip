@@ -25,7 +25,7 @@
 # came up, and app-logcat-large-screen.txt after the large screen.
 set -euo pipefail
 
-package=dev.voltip.mobile name='Voltip_*.apk'
+package=dev.voltip.mobile.zedo name='Voltip_*.apk'
 if [ "$#" -ne 2 ] || [ "${1:0:1}" = - ]; then
   echo "usage: $0 <apk or directory> <out dir>" >&2
   exit 2

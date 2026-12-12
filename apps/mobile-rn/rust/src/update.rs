@@ -72,15 +72,15 @@ impl UpdateConfig {
     pub fn production() -> Self {
         Self {
             source: None,
-            sources: mirror_release(option_env!("VOLTIP_UPDATE_MIRROR")).into_iter().chain([latest_release_api(crate::commands::REPOSITORY)]).collect(),
+            sources: mirror_release(option_env!("VOLTIP_UPDATE_MIRROR")).into_iter().chain([latest_release_api("https://github.com/IntBoat/voltip")]).collect(),
             listing: store_listing(PACKAGE),
             auto_check_delay: AUTO_CHECK_DELAY,
         }
     }
 }
 
-/// The app's package (app.json), the Tauri phone app's since 0.0.50.
-pub const PACKAGE: &str = "dev.voltip.mobile";
+/// This fork's side-by-side Android package (app.json).
+pub const PACKAGE: &str = "dev.voltip.mobile.zedo";
 
 /// `https://github.com/<owner>/<repo>` → GitHub's API for that repository's latest release.
 pub fn latest_release_api(repository: &str) -> String {
@@ -449,9 +449,9 @@ mod tests {
         assert_eq!(crate::commands::REPOSITORY, "https://github.com/sunerpy/voltip");
         let production = UpdateConfig::production();
         // GitHub's API is always the last source; a build with a mirror asks that one first.
-        assert_eq!(production.sources.last().map(String::as_str), Some("https://api.github.com/repos/sunerpy/voltip/releases/latest"));
+        assert_eq!(production.sources.last().map(String::as_str), Some("https://api.github.com/repos/IntBoat/voltip/releases/latest"));
         assert_eq!(production.sources.len(), if mirror_release(option_env!("VOLTIP_UPDATE_MIRROR")).is_some() { 2 } else { 1 });
-        assert_eq!(production.listing, "https://play.google.com/store/apps/details?id=dev.voltip.mobile");
+        assert_eq!(production.listing, "https://play.google.com/store/apps/details?id=dev.voltip.mobile.zedo");
         assert_eq!(production.source, None);
         assert_eq!(production.auto_check_delay, AUTO_CHECK_DELAY);
     }
@@ -460,7 +460,7 @@ mod tests {
     fn the_store_listing_and_the_github_api_come_from_the_package_and_the_repository() {
         assert_eq!(latest_release_api("https://github.com/sunerpy/voltip"), "https://api.github.com/repos/sunerpy/voltip/releases/latest");
         assert_eq!(latest_release_api(" https://github.com/sunerpy/voltip/ "), "https://api.github.com/repos/sunerpy/voltip/releases/latest");
-        assert_eq!(store_listing("dev.voltip.mobile"), "https://play.google.com/store/apps/details?id=dev.voltip.mobile");
+        assert_eq!(store_listing("dev.voltip.mobile.zedo"), "https://play.google.com/store/apps/details?id=dev.voltip.mobile.zedo");
         assert_eq!(apk_name("0.0.28"), "Voltip_0.0.28_android_arm64.apk");
         assert_eq!(InstallSource::from_installer(Some(PLAY_STORE)), InstallSource::Store);
         for other in [None, Some("com.android.chrome"), Some("com.google.android.packageinstaller"), Some("")] {
@@ -483,12 +483,12 @@ mod tests {
         let config = |source| UpdateConfig {
             source: Some(source),
             sources: vec!["https://example.test/latest".into()],
-            listing: store_listing("dev.voltip.mobile"),
+            listing: store_listing("dev.voltip.mobile.zedo"),
             auto_check_delay: Duration::ZERO,
         };
         let store = PhoneUpdater::new(config(InstallSource::Store), "0.0.28");
         assert_eq!(store.status(), UpdateStatus::Store { version: "0.0.28".into() });
-        assert_eq!(store.install_url().unwrap(), "https://play.google.com/store/apps/details?id=dev.voltip.mobile");
+        assert_eq!(store.install_url().unwrap(), "https://play.google.com/store/apps/details?id=dev.voltip.mobile.zedo");
         let direct = PhoneUpdater::new(config(InstallSource::Direct), "0.0.28");
         assert_eq!(direct.status(), UpdateStatus::Idle);
         assert_eq!(direct.install_url().unwrap_err(), NOTHING_TO_INSTALL);
@@ -502,7 +502,7 @@ mod tests {
         let config = UpdateConfig {
             source: None,
             sources: vec!["https://example.test/latest".into()],
-            listing: store_listing("dev.voltip.mobile"),
+            listing: store_listing("dev.voltip.mobile.zedo"),
             auto_check_delay: Duration::ZERO,
         };
         let pending = PhoneUpdater::new(config.clone(), "0.0.28");
@@ -511,7 +511,7 @@ mod tests {
         // Google Play: `store` from then on, to be sent; anything else leaves `idle` as it was.
         assert_eq!(pending.note_source(InstallSource::Store), Some(UpdateStatus::Store { version: "0.0.28".into() }));
         assert_eq!((pending.source(), pending.status()), (Some(InstallSource::Store), UpdateStatus::Store { version: "0.0.28".into() }));
-        assert_eq!(pending.install_url().unwrap(), "https://play.google.com/store/apps/details?id=dev.voltip.mobile");
+        assert_eq!(pending.install_url().unwrap(), "https://play.google.com/store/apps/details?id=dev.voltip.mobile.zedo");
         let direct = PhoneUpdater::new(config, "0.0.28");
         assert_eq!(direct.note_source(InstallSource::Direct), None);
         assert_eq!((direct.source(), direct.status()), (Some(InstallSource::Direct), UpdateStatus::Idle));
