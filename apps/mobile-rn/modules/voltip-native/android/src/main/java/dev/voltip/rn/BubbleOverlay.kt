@@ -64,12 +64,13 @@ import kotlin.math.roundToInt
  * bubble back; dragged up or down, the handle moves along its edge. With 空闲时自动收起 chosen
  * ([BubbleAutoStow]) the bubble tucks itself in after sitting idle that long.
  *
- * 手势粘贴 (optional, [BubblePasteService]): while the take is held, a swipe toward the middle
- * arms a paste and the focused field is looked up when that position is first reached. The
- * optional 直接粘贴 setting instead looks it up as the take begins and requests a paste when the
- * take simply finishes. Either way, recognition first copies the result to the clipboard and
- * then pastes it if the same field still has focus ([BubblePasteDecision]); sliding into the
- * cancel area still cancels. Without the service connected, the result is only copied.
+ * 手势粘贴 and 直接粘贴 are independent optional settings ([BubblePasteService]). Gesture paste
+ * arms on a swipe toward the middle and looks up the focused field when that position is first
+ * reached. Direct paste looks it up as the take begins and requests a paste when the take simply
+ * finishes, whether or not gesture paste is on. Either way, recognition first copies the result
+ * to the clipboard and then pastes it if the same field still has focus
+ * ([BubblePasteDecision]); sliding into the cancel area still cancels, apart from the gesture
+ * paste position. Without the service connected, the result is only copied.
  */
 @SuppressLint("ClickableViewAccessibility", "SetTextI18n")
 internal class BubbleOverlay(
@@ -408,13 +409,13 @@ internal class BubbleOverlay(
         showMessage(failed(reason))
     }
 
-    private fun pasteAvailable() = prefs.pasteEnabled && BubblePasteService.connected
+    private fun gesturePasteAvailable() = prefs.pasteEnabled && BubblePasteService.connected
 
-    private fun directPasteAvailable() = pasteAvailable() && prefs.directPasteEnabled
+    private fun directPasteAvailable() = prefs.directPasteEnabled && BubblePasteService.connected
 
     private fun stopTake(requestPaste: Boolean = directPasteAvailable()) {
         holding = false
-        pasteRequested = requestPaste && pasteAvailable()
+        pasteRequested = requestPaste && (gesturePasteAvailable() || directPasteAvailable())
         if (!pasteRequested) clearPaste()
         invoke("dictation_stop")
     }
@@ -524,7 +525,7 @@ internal class BubbleOverlay(
                 val dy = e.rawY - downY
                 if (holding) {
                     val choice = BubbleSwipeDecision.decide(
-                        dx, dy, dockRight, pasteAvailable(), directPasteAvailable(), density,
+                        dx, dy, dockRight, gesturePasteAvailable(), directPasteAvailable(), density,
                         cancelDistance.toFloat(),
                     )
                     val armed = choice == BubbleSwipeDecision.PASTE
@@ -918,7 +919,7 @@ internal class BubbleOverlay(
                     tapTake -> prefs.string("recordingTap", "")
                     directPasteAvailable() ->
                         prefs.string("recordingHoldDirectPaste", prefs.string("recordingHold", ""))
-                    pasteAvailable() ->
+                    gesturePasteAvailable() ->
                         prefs.string("recordingHoldPaste", prefs.string("recordingHold", ""))
                     else -> prefs.string("recordingHold", "")
                 }

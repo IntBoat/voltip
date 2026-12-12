@@ -68,18 +68,18 @@ The bubble keeps working after you close Voltip's screens; choose **Close** in i
 
 With one-gesture paste, the bubble pastes the result into the text field you are typing in, so you do not need to touch and hold the field. It uses an Android accessibility service, which you turn on yourself:
 
-1. Under **Settings** › **Floating bubble**, turn on **Swipe and release to paste**, read the explanation and choose **Agree and turn on**.
+1. Under **Settings** › **Floating bubble**, turn on **Swipe and release to paste** or **Direct paste** (they switch independently), read the explanation and choose **Agree and turn on**.
 2. Android's **Accessibility** settings open. Open **Voltip one-gesture paste** and turn it on.
 
 If that switch is greyed out, Android 13 or later is restricting an app installed from a downloaded file, such as the APK from GitHub: open Voltip's **App info** (the **App info** button on the bubble's settings page), choose the menu at the top right, then **Allow restricted settings**, and turn the service on again. An app installed from Google Play is not restricted.
 
-To paste, first tap the text field in the other app so that it has focus. Hold the bubble, speak, swipe toward the middle of the screen and release. If you also turn on **Direct paste**, simply release without the swipe. When the text is ready it is first copied to the clipboard, and if the same field still has focus, Voltip asks the field to paste it once; the card says **Paste requested**. Most apps paste at once, but an app can decline the request.
+To paste, first tap the text field in the other app so that it has focus. With **Swipe and release to paste** on, hold the bubble, speak, swipe toward the middle of the screen and release. With **Direct paste** on, simply release without the swipe; it does not depend on the other switch. When the text is ready it is first copied to the clipboard, and if the same field still has focus, Voltip asks the field to paste it once; the card says **Paste requested**. Most apps paste at once, but an app can decline the request.
 
 - To cancel, slide well away from where you pressed and release; the bubble turns red.
 - Nothing is pasted when you switched to another app or another field while the text was recognised, or when the field is a password field: the text stays on the clipboard, and the card says **Not pasted · copied to the clipboard**. A recording that failed or heard nothing pastes nothing either.
 - Until the service is on, the bubble only copies, and sliding far in any direction cancels.
 
-The service does not read the text in fields, does not follow what you do in other apps and keeps nothing; see [Privacy](/privacy). To stop it, turn it off in Android's **Accessibility** settings, or turn off **Swipe and release to paste**.
+The service does not read the text in fields, does not follow what you do in other apps and keeps nothing; see [Privacy](/privacy). To stop it, turn it off in Android's **Accessibility** settings, or turn off both paste switches.
 
 ## Pairing
 

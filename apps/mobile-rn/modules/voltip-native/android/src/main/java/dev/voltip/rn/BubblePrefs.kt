@@ -24,8 +24,8 @@ class BubblePrefs(context: Context) {
     val pasteEnabled: Boolean
         get() = prefs.getBoolean(KEY_PASTE_ENABLED, false)
 
-    /** 直接粘贴: finish without the inward swipe and paste (off by default, preserving the
-     *  original gesture-only behaviour); only applies while [pasteEnabled]. */
+    /** 直接粘贴: finish without the inward swipe and paste (off by default). Independent of
+     *  [pasteEnabled]: either setting can be on without the other. */
     val directPasteEnabled: Boolean
         get() = prefs.getBoolean(KEY_DIRECT_PASTE_ENABLED, false)
 

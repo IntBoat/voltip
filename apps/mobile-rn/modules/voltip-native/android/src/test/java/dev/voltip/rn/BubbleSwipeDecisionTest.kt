@@ -7,7 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /** Letting go of a held take (docs/dictation.md §20.12): copy by default; gesture paste needs
- *  the inward swipe, while optional direct paste makes simply letting go paste. */
+ *  the inward swipe, while direct paste independently makes simply letting go paste. */
 class BubbleSwipeDecisionTest {
     /** A phone at density 2.75 (a 412 dp wide Pixel): the thresholds are dp, the motion pixels. */
     private val density = 2.75f
@@ -38,6 +38,9 @@ class BubbleSwipeDecisionTest {
         assertEquals(PASTE, decide(70f, 0f, dockRight = true, direct = true))
         assertEquals(PASTE, decide(-70f, 0f, dockRight = false, direct = true))
         assertEquals(CANCEL, decide(100f, 0f, dockRight = true, direct = true))
+        // Direct paste does not need gesture paste, and does not inherit its long inward swipe.
+        assertEquals(PASTE, decide(0f, 0f, paste = false, direct = true))
+        assertEquals(CANCEL, decide(-120f, 0f, paste = false, direct = true))
     }
 
     @Test
@@ -73,7 +76,7 @@ class BubbleSwipeDecisionTest {
         assertEquals(CANCEL, decide(0f, 100f, paste = false))
         assertEquals(COPY, decide(0f, -88f))
         assertEquals(PASTE, decide(0f, -88f, direct = true))
-        assertEquals(COPY, decide(0f, -88f, paste = false, direct = true))
+        assertEquals(PASTE, decide(0f, -88f, paste = false, direct = true))
     }
 
     @Test

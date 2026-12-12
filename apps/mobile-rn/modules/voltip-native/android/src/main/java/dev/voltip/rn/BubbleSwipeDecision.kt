@@ -5,11 +5,12 @@ import kotlin.math.hypot
 
 /**
  * What letting go of a held take does, from how far the finger that started it moved
- * (docs/dictation.md §20.12): it copies the result by default. With gesture paste available
- * (switched on, its accessibility service connected), moving at least [PASTE_INWARD_DP] toward
- * the middle and staying within [PASTE_SLACK_DP] of the press's height pastes. The optional
- * direct-paste setting additionally makes simply letting go paste. Sliding farther than the
- * cancel distance otherwise cancels; the inward paste position still pastes rather than cancels.
+ * (docs/dictation.md §20.12): it copies the result by default. Gesture paste and direct paste
+ * are independent settings, each also needing its accessibility service connected. Gesture
+ * paste pastes after moving at least [PASTE_INWARD_DP] toward the middle while staying within
+ * [PASTE_SLACK_DP] of the press's height, even beyond the cancel distance. Direct paste pastes
+ * on simply letting go within the cancel distance, without needing gesture paste. Sliding
+ * farther than the cancel distance otherwise cancels.
  */
 internal enum class BubbleSwipeDecision {
     COPY,
@@ -25,7 +26,7 @@ internal enum class BubbleSwipeDecision {
             dx: Float,
             dy: Float,
             dockRight: Boolean,
-            pasteAvailable: Boolean,
+            gesturePasteAvailable: Boolean,
             directPasteAvailable: Boolean = false,
             density: Float,
             cancelDistancePx: Float,
@@ -33,7 +34,9 @@ internal enum class BubbleSwipeDecision {
             val inward = if (dockRight) -dx else dx
             val inwardPastePosition =
                 inward >= PASTE_INWARD_DP * density && abs(dy) <= PASTE_SLACK_DP * density
-            if (pasteAvailable && (inwardPastePosition || (directPasteAvailable && hypot(dx, dy) <= cancelDistancePx))) {
+            if ((gesturePasteAvailable && inwardPastePosition) ||
+                (directPasteAvailable && hypot(dx, dy) <= cancelDistancePx)
+            ) {
                 return PASTE
             }
             return if (hypot(dx, dy) > cancelDistancePx) CANCEL else COPY
