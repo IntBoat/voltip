@@ -1311,29 +1311,53 @@ jobs:
       # runner's JDK 17.
       - name: Build the unsigned release APK and AAB (scripts/build-android-rn.sh --unsigned)
         env:
-          VOLTIP_ALLOW_NO_BUILTIN_ENGINES: "1"
+          VOLTIP_ASR_URL: ${{ secrets.VOLTIP_ASR_URL }}
+          VOLTIP_ASR_TOKEN: ${{ secrets.VOLTIP_ASR_TOKEN }}
+          VOLTIP_ASR_MODEL: ${{ secrets.VOLTIP_ASR_MODEL }}
+          VOLTIP_REFINE_URL: ${{ secrets.VOLTIP_REFINE_URL }}
+          VOLTIP_REFINE_API_KEY: ${{ secrets.VOLTIP_REFINE_API_KEY }}
+          VOLTIP_REFINE_MODEL: ${{ secrets.VOLTIP_REFINE_MODEL }}
+          VOLTIP_RELAY_URL: ${{ secrets.VOLTIP_RELAY_URL }}
+          VOLTIP_AUTH_URL: ${{ secrets.VOLTIP_AUTH_URL }}
+          VOLTIP_ACCESS_MASTER: ${{ secrets.VOLTIP_ACCESS_MASTER }}
         run: |
           set -euo pipefail
           [ -x "${JAVA_HOME_17_X64:-}/bin/java" ] || { echo "::error::the runner image has no JDK 17 (JAVA_HOME_17_X64)"; exit 1; }
+          # Built-in engines are all-or-none: a fork with its own complete secret set gets the
+          # built-in models and usage UI; otherwise CI remains an engine-less test package.
+          export VOLTIP_ALLOW_NO_BUILTIN_ENGINES=0
+          for name in VOLTIP_ASR_URL VOLTIP_ASR_TOKEN VOLTIP_ASR_MODEL VOLTIP_REFINE_URL VOLTIP_REFINE_API_KEY VOLTIP_REFINE_MODEL VOLTIP_RELAY_URL; do
+            if [ -z "${!name:-}" ]; then export VOLTIP_ALLOW_NO_BUILTIN_ENGINES=1; fi
+          done
           # On a failure, which repository refused the plugin lookup (prepare-gradle.sh, 3.).
           JAVA_TOOLCHAINS=$JAVA_HOME_17_X64 scripts/build-android-rn.sh --unsigned || { rc=$?; .github/scripts/prepare-gradle.sh --probe; exit "$rc"; }
 
-      # The candidate's signing step with a key made here (PKCS12: one password for the store and
-      # the key). Its certificate's SHA-256 is what the checks expect, as the candidate expects the
-      # one release-targets.json pins.
-      - name: Sign with a key made for this run
+      # This fork signs with its persistent key when the repository secrets are present, so APKs
+      # update one another. Without them (for example, another fork), fall back to a throwaway key.
+      - name: Sign with the fork's persistent key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          ANDROID_KEYSTORE_PASSWORD=$(openssl rand -hex 24)
-          echo "::add-mask::$ANDROID_KEYSTORE_PASSWORD"
-          export ANDROID_KEYSTORE=$RUNNER_TEMP/ci-android.jks ANDROID_KEY_ALIAS=voltip-ci ANDROID_KEYSTORE_PASSWORD
-          export ANDROID_KEY_PASSWORD=$ANDROID_KEYSTORE_PASSWORD
-          keytool -genkeypair -noprompt -keystore "$ANDROID_KEYSTORE" -storetype PKCS12 -alias "$ANDROID_KEY_ALIAS" \
-            -keyalg RSA -keysize 2048 -validity 2 -dname "CN=Voltip CI" \
-            -storepass:env ANDROID_KEYSTORE_PASSWORD -keypass:env ANDROID_KEY_PASSWORD
+          export ANDROID_KEYSTORE=$RUNNER_TEMP/ci-android.jks
+          trap 'rm -f "$ANDROID_KEYSTORE"' EXIT
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode >"$ANDROID_KEYSTORE"
+            export ANDROID_KEY_ALIAS=voltip-zedo ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_PASSWORD
+          else
+            ANDROID_KEYSTORE_PASSWORD=$(openssl rand -hex 32)
+            echo "::add-mask::$ANDROID_KEYSTORE_PASSWORD"
+            export ANDROID_KEY_ALIAS=voltip-ci ANDROID_KEYSTORE_PASSWORD
+            export ANDROID_KEY_PASSWORD=$ANDROID_KEYSTORE_PASSWORD
+            keytool -genkeypair -noprompt -keystore "$ANDROID_KEYSTORE" -storetype PKCS12 -alias "$ANDROID_KEY_ALIAS" \
+              -keyalg RSA -keysize 2048 -validity 2 -dname "CN=Voltip CI" \
+              -storepass:env ANDROID_KEYSTORE_PASSWORD -keypass:env ANDROID_KEY_PASSWORD
+          fi
           digest=$(keytool -list -v -keystore "$ANDROID_KEYSTORE" -storepass:env ANDROID_KEYSTORE_PASSWORD -alias "$ANDROID_KEY_ALIAS" |
             sed -n 's/^[[:space:]]*SHA256: //p' | head -1)
-          [ -n "$digest" ] || { echo "::error::no certificate digest for the CI key"; exit 1; }
+          [ -n "$digest" ] || { echo "::error::no certificate digest for the Android key"; exit 1; }
           echo "CI_ANDROID_CERT_SHA256=$digest" >>"$GITHUB_ENV"
           version=$(jq -r .version package.json)
           .github/scripts/sign-android-package.sh "dist/android-rn/Voltip_${version}_android_arm64-unsigned.apk" \

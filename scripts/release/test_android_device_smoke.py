@@ -72,7 +72,7 @@ class DeviceSmoke(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertIn("the APK did not install", result.stderr)
         calls = self.adb_calls()
-        self.assertIn("uninstall dev.voltip.mobile", calls)
+        self.assertIn("uninstall dev.voltip.mobile.zedo", calls)
         self.assertIn(f"install -r -g {self.leg}/Voltip_0.0.50_android_arm64.apk", calls)
 
     def test_regression_a_device_that_drops_offline_after_boot_is_waited_for(self) -> None:
@@ -92,7 +92,7 @@ class DeviceSmoke(unittest.TestCase):
         (self.leg / "Voltip_0.0.50_android_arm64.apk").unlink()
         result = self.smoke(str(self.leg))
         self.assertEqual(result.returncode, 2)
-        self.assertIn("no APK for dev.voltip.mobile", result.stderr)
+        self.assertIn("no APK for dev.voltip.mobile.zedo", result.stderr)
         (self.leg / "Voltip_0.0.50_android_arm64.apk").write_bytes(b"package")
         (self.leg / "Voltip_0.0.49_android_arm64.apk").write_bytes(b"older")
         result = self.smoke(str(self.leg))
@@ -125,7 +125,7 @@ case "$1" in
     shift
     case "$1 ${2:-}" in
       "getprop ro.kernel.qemu") echo "${FAKE_QEMU:-0}" ;;
-      "pidof dev.voltip.mobile") [ -f "$state/closed" ] || echo 4242 ;;
+      "pidof dev.voltip.mobile.zedo") [ -f "$state/closed" ] || echo 4242 ;;
       "wm size"|"wm density")
         kind=$2
         echo "Physical $kind: ${FAKE_PHYSICAL:-1080x2400}"

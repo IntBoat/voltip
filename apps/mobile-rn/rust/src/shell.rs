@@ -21,7 +21,7 @@ use crate::update::{PhoneUpdater, UpdateConfig};
 /// Keystore service id, the Tauri phone shell's. Since 0.0.50 this app is the Android app under that
 /// app's package (user decision 2026-10-09), so an update from it finds the device identity and the
 /// provider keys where that app left them (`legacy` moves its files).
-pub const KEYSTORE_SERVICE: &str = "dev.voltip.mobile";
+pub const KEYSTORE_SERVICE: &str = "dev.voltip.mobile.zedo";
 
 /// The running shell; cheap to clone.
 #[derive(Clone)]

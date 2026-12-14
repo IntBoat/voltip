@@ -140,7 +140,7 @@ describe("the release config", () => {
     const signed = appConfig({ config: structuredClone(appJson) });
     expect(signed.version).toBe(version);
     expect(signed.android.versionCode).toBe(versionCode(version));
-    expect(signed.android.package).toBe("dev.voltip.mobile");
+    expect(signed.android.package).toBe("dev.voltip.mobile.zedo");
     const plain = await builtGradle({});
     expect(plain).toContain('getDefaultProguardFile("proguard-android-optimize.txt")');
     expect(plain.slice(plain.indexOf("release {"))).toContain("signingConfig signingConfigs.debug");

@@ -2,8 +2,8 @@
   "schema_version": 1,
   "profile": "tauri",
   "android_signing": {
-    "certificate_sha256": "6cb470461043982d88d74a6894c4cfb21e2529bc01ac1e5e6acc7ac841788613",
-    "key_alias": "voltip"
+    "certificate_sha256": "365f01d346c6dc97e91057de8b2d4644734c4740d9926766651ffc86c41917f7",
+    "key_alias": "voltip-zedo"
   },
   "macos_signing": {
     "certificate_sha1": "3571B3B4C8596B9731392EEFC280664E66234288",

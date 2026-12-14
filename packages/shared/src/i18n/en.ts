@@ -2984,8 +2984,8 @@ export const en: Messages = {
       lede: "Interface language, the setup guide and automatic updates. The language and update settings are shared by the main window, the overlay and the phone.",
       language: "Language",
       languageHelp:
-        "“Follow system” picks by the operating system language: Simplified Chinese in a Chinese environment, English elsewhere.",
-      locale: { system: "Follow system", "zh-cn": "简体中文", en: "English" },
+        "“Follow system” picks by the operating system language: Simplified Chinese in a Simplified Chinese environment, Traditional Chinese in a Traditional Chinese environment, and English elsewhere.",
+      locale: { system: "Follow system", "zh-cn": "简体中文", "zh-tw": "繁體中文", en: "English" },
       guide: "Setup guide",
       guideHelp:
         "Step through the permissions, the shortcut and the speech model, then try one dictation. The defaults work out of the box, so it no longer opens on the first launch.",
@@ -4480,10 +4480,13 @@ export const en: Messages = {
       gestures: "One-gesture paste",
       pasteEnabled: "Swipe and release to paste",
       pasteEnabledBody:
-        "While holding to record, swipe toward the middle of the screen and release: when recognition finishes, the result is pasted into the field that had focus when you swiped. Releasing without the swipe only copies it.",
-      pasteDisclosureTitle: "Turn on one-gesture paste",
+        "While holding to record, swipe toward the middle of the screen and release: when recognition finishes, the result is pasted into the field that had focus when you swiped. This and Direct paste can be switched independently.",
+      directPasteEnabled: "Direct paste",
+      directPasteEnabledBody:
+        "Paste without the inward swipe: hold to record and simply release, or tap to finish, and the result is pasted into the field that had focus when recording began. Sliding into the cancel area still cancels. This and Swipe and release to paste can be switched independently.",
+      pasteDisclosureTitle: "Turn on automatic paste",
       pasteDisclosure:
-        "With this on, when you hold the floating bubble to record and swipe toward the middle of the screen, Voltip uses an accessibility service to check which app and window the focused text field belongs to. When recognition finishes and the same field still has focus, Voltip asks it to paste the result once. Voltip does not read the text already in the field, and it does not store or upload this information. The feature needs Voltip one-gesture paste turned on in the system's Accessibility settings, where you can turn it off at any time.",
+        "Swipe and release to paste and Direct paste can be switched independently. With the first on, when you hold the floating bubble to record and swipe toward the middle of the screen, Voltip uses an accessibility service to check which app and window the focused text field belongs to. With Direct paste on, it checks when recording begins. When recognition finishes, Voltip first copies the result to the clipboard and, if the same field still has focus, asks it to paste the result once. Voltip does not read the text already in the field, and it does not store or upload this information. The feature needs Voltip one-gesture paste turned on in the system's Accessibility settings, where you can turn it off at any time.",
       pasteAgree: "Agree and turn on",
       pasteDecline: "Not now",
       pasteNeedsService:
@@ -4531,6 +4534,7 @@ export const en: Messages = {
         expand: "Bring back the floating bubble",
         stow: "Tuck in at the side of the screen",
         recordingHoldPaste: "Release to copy · swipe in to paste · up or down to cancel",
+        recordingHoldDirectPaste: "Release to paste directly · slide away to cancel",
         releasePaste: "Release to paste into the field",
         pasted: "Paste requested",
         pasteFallback: "Not pasted · copied to the clipboard",

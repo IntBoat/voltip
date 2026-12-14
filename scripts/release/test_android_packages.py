@@ -1,5 +1,5 @@
 """Tests for .github/scripts/sign-android-package.sh and check-android-package.sh: the Android app's
-APK and AAB (the React Native app since 0.0.50, under the package dev.voltip.mobile), with
+APK and AAB (the React Native app since 0.0.50, under the package dev.voltip.mobile.zedo), with
 stand-ins for the Android build tools: the packages are real zip files, the tools print what the
 real ones print.
 
@@ -146,7 +146,7 @@ class AndroidPackages(unittest.TestCase):
                     z.writestr("BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map", mapping)
         return path
 
-    def run_script(self, script: Path, *args: str, package: str = "dev.voltip.mobile") -> subprocess.CompletedProcess[str]:
+    def run_script(self, script: Path, *args: str, package: str = "dev.voltip.mobile.zedo") -> subprocess.CompletedProcess[str]:
         return subprocess.run(
             ["bash", str(script), *map(str, args)],
             env={**self.env, "FAKE_PACKAGE": package},
@@ -180,7 +180,7 @@ class AndroidPackages(unittest.TestCase):
         self.assertIn(b"STAND-IN-SIGNATURE", aab.read_bytes())
         checked = self.run_script(CHECK, apk, aab, DIGEST, VERSION)
         self.assertEqual(checked.returncode, 0, checked.stderr)
-        self.assertIn("dev.voltip.mobile 0.0.46 (code 46, target SDK 36); APK and AAB signed by", checked.stdout)
+        self.assertIn("dev.voltip.mobile.zedo 0.0.46 (code 46, target SDK 36); APK and AAB signed by", checked.stdout)
         self.assertIn("R8 obfuscation 80.78 %, optimization 80.43 %, shrinking 80.99 %, its map in the AAB", checked.stdout)
         self.assertIn("no orientation or size limit", checked.stdout)
 
@@ -247,14 +247,14 @@ class AndroidPackages(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_regression_the_package_is_the_one_the_tauri_app_had_and_carries_the_apps_library(self) -> None:
-        # Since 0.0.50 the React Native app is the Android app under dev.voltip.mobile (user decision
+        # Since 0.0.50 the React Native app is the Android app under dev.voltip.mobile.zedo (user decision
         # 2026-10-09): its own earlier package, or a package without its library, is not it. The
         # library loop of the check names its variable `library`; a first version kept the app's
         # library in the same variable and then looked for lib/arm64-v8a/ with no name.
         apk, aab = self.signed()
-        old = self.run_script(CHECK, apk, aab, DIGEST, VERSION, package="dev.voltip.mobile.rn")
+        old = self.run_script(CHECK, apk, aab, DIGEST, VERSION, package="dev.voltip.mobile.zedo.rn")
         self.assertEqual(old.returncode, 1)
-        self.assertIn("package name dev.voltip.mobile.rn, expected dev.voltip.mobile", old.stderr)
+        self.assertIn("package name dev.voltip.mobile.zedo.rn, expected dev.voltip.mobile.zedo", old.stderr)
         tauri_apk, tauri_aab = self.signed("libvoltip_mobile_lib.so")
         missing = self.run_script(CHECK, tauri_apk, tauri_aab, DIGEST, VERSION)
         self.assertEqual(missing.returncode, 1)
