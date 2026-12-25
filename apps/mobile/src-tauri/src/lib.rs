@@ -11,6 +11,7 @@
 #![warn(missing_docs)]
 
 pub mod back;
+pub mod bubble;
 pub mod clipboard;
 pub mod meter;
 pub mod microphone;
@@ -1200,6 +1201,7 @@ pub fn build_app<R: Runtime>(
     let builder = builder.plugin(tauri_plugin_barcode_scanner::init()).plugin(tauri_plugin_opener::init());
     builder
         .plugin(back::init())
+        .plugin(bubble::init())
         .plugin(microphone::init())
         .plugin(clipboard::init())
         .plugin(share::init())

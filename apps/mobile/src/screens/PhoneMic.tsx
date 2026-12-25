@@ -12,6 +12,7 @@ import {
 } from "@voltip/shared";
 import { Icon, LedMeter, Panel, Select, cx, useBackend, useI18n, useUiState } from "@voltip/ui";
 import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { useBubble } from "../app/bubble";
 import { StateLine } from "../app/phone-ui";
 import { useMobileShell } from "../app/shell";
 
@@ -435,6 +436,7 @@ function ScenePicker({ disabled }: { disabled: boolean }) {
 /** The phone recognises the take itself (docs/dictation.md §20.7): the built-in service
  *  transcribes and polishes it, and the result lands on the phone's clipboard. */
 function PhoneTalk({ paired }: { paired: boolean }) {
+  useBubble();
   const { backend } = useBackend();
   const { t } = useI18n();
   const { dictation } = useUiState();

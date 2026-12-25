@@ -11,6 +11,11 @@
     "barcode-scanner:allow-request-permissions",
     "voltip-back:allow-register-listener",
     "voltip-back:allow-remove-listener",
-    "voltip-back:allow-release"
+    "voltip-back:allow-release",
+    "voltip-bubble:allow-register-listener",
+    "voltip-bubble:allow-remove-listener",
+    "voltip-bubble:allow-show",
+    "voltip-bubble:allow-hide",
+    "voltip-bubble:allow-can-draw"
   ]
 }
